@@ -27,6 +27,7 @@ tfoot td{position:sticky;bottom:0;background:var(--card);font-weight:700;border-
 <main>
 <div class="bar w"><span id="grp"></span><select id="out" aria-label="Pilih outlet"></select><select id="day" aria-label="Pilih tanggal"></select><button id="reset">Reset filter</button><button id="theme" style="margin-left:auto"></button></div>
 <section class="w"><div class="stats" id="stats"></div></section>
+<section class="w"><h2>Menu baru: Nasi Goreng Cabai Ijo (semua outlet, 1–6 Desember)</h2><div class="stats" id="ng"></div></section>
 <section class="w"><h2>November vs Desember (tanggal sama)</h2><div class="stats" id="cc"></div>
 <h2 style="margin-top:16px">Offline vs Online</h2><div class="scroll"><table class="cmp" id="oo"></table></div>
 <h2 style="margin-top:16px" id="dh">Per outlet</h2><div id="tabs" style="margin-bottom:8px"></div><div class="scroll"><table class="cmp" id="po"></table></div>
@@ -87,4 +88,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-g],[data-c
  if(t.id=='reset'){init();$('q').value=''}else if(d.g){S.g=d.g;S.o=''}else if(d.c)S.c=S.c==+d.c?-1:+d.c;else if(d.d)S.d=S.d==+d.d?-1:+d.d;else if(d.s){const i=+d.s;S.asc=S.sort==i?!S.asc:i<2;S.sort=i}else{S.o=S.o==d.o?'':d.o;scrollTo({top:0,behavior:'smooth'})}render()});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.o)e.target.click()});
 $('out').onchange=e=>{S.o=e.target.value;render()};$('day').onchange=e=>{S.d=+e.target.value;render()};$('q').oninput=render;render();
+const NG=6356000,TOTAL=sum(DATA.map(o=>sum(o.d.map(sum))));
+$('ng').innerHTML=[['Omset menu',rp(NG)],['Total omset',rp(TOTAL)],['Kontribusi terhadap total omset',(NG/TOTAL*100).toLocaleString('id-ID',{maximumFractionDigits:2})+'%']].map(s=>`<div><span>${s[0]}</span><b>${s[1]}</b></div>`).join('');
 </script></body></html>
