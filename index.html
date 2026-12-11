@@ -23,16 +23,20 @@ th{position:sticky;top:0;background:var(--card);cursor:pointer;font-size:13px}th
 .cmp th:first-child,.cmp td:first-child{text-align:left}.cmp th:nth-child(2),.cmp td:nth-child(2){text-align:right}#cc .ch{border:1px solid var(--line);border-radius:8px;padding:10px}
 tfoot td{position:sticky;bottom:0;background:var(--card);font-weight:700;border-top:2px solid var(--ink)}
 td input{width:90px;text-align:right;padding:4px 6px}textarea{width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}.cmp td:nth-child(2){text-align:right}#hn{margin:0 0 8px;color:var(--mut);font-size:13px}
+#tb thead tr+tr th{top:37px}#tb{font-size:12.5px}#tb th,#tb td{padding:7px 5px}#tb small{display:block;color:var(--mut)}#tb th.g{text-align:center}#tb thead tr+tr th:nth-child(2){text-align:right}
 </style></head><body>
 <header><h1>Omset Chicken Crush, 1–6 Desember 2026</h1><div id="big"></div><div id="sub"></div></header>
 <main>
 <div class="bar w"><span id="grp"></span><select id="out" aria-label="Pilih outlet"></select><button id="reset">Reset filter</button><button id="theme" style="margin-left:auto"></button></div>
-<section class="w"><div class="stats" id="stats"></div></section>
-<section class="w"><h2>Data bulanan November</h2><div class="stats"><div><span>Omset</span><b>Rp564.542.200</b></div><div><span>TC (transaksi)</span><b>8.810</b></div><div><span>AC (omset ÷ TC)</span><b>Rp64.080</b></div><div><span>Value</span><b>Rp565.000.000</b></div></div></section>
 <section class="w"><h2>November vs Desember (tanggal sama)</h2><div class="stats" id="cc"></div>
 <h2 style="margin-top:16px">Offline vs Online <select id="og" aria-label="Pilih Pusat atau Mitra" style="margin-left:8px;font-weight:400"><option value="">Semua</option><option>Pusat</option><option>Mitra</option></select></h2><div class="scroll"><table class="cmp" id="oo"></table></div>
-<h2 style="margin-top:16px" id="dh">Per outlet</h2><div id="tabs" style="margin-bottom:8px"></div><div class="scroll"><table class="cmp" id="po"></table></div></section>
+</section>
+<section class="w"><h2>Omset GoFood, GrabFood, ShopeeFood (November vs Desember, tanggal 1–6)</h2><div class="scroll"><table class="cmp" id="ol"></table></div><details><summary>Detail per outlet</summary><div class="scroll"><table class="cmp" id="olo"></table></div></details></section>
+<section class="w"><h2>Report hourly: Breakfast, Lunch, Dinner (November vs Desember, tanggal 1–6)</h2><p id="hn"></p><div class="scroll"><table class="cmp" id="hs"></table></div><details><summary>Detail per outlet</summary><div class="scroll"><table class="cmp" id="ho"></table></div></details><details><summary>Detail per jam</summary><div class="scroll"><table class="cmp" id="hj"></table></div></details></section>
+<section class="w"><h2 id="dh">Per outlet</h2><div id="tabs" style="margin-bottom:8px"></div><div class="scroll"><table class="cmp" id="po"></table></div></section>
 <section class="w"><h2>Peringkat outlet</h2><input id="q" placeholder="Cari outlet…" aria-label="Cari outlet" style="margin-bottom:8px"><div class="scroll"><table id="tb"></table></div></section>
+<section class="w"><h2>GROWTH (Desember vs November)</h2><div class="stats" id="gw"></div></section>
 </main>
 <script type="application/json" id="novtc">{"Delitua": 1577, "Gaperta": 1716, "Marelan": 1439, "Denai": 1416, "Cilincing": 1208, "Tembung": 546, "Binjai": 557, "Kudus": 579, "Cilacap": 519, "Mataram 1": 521, "Mataram 2": 483, "Banten 1": 547, "Pangkal Pinang 1": 375, "Imogiri": 391, "Banten 2": 268, "Banjarbaru": 251, "Madiun": 338, "Pangkal Pinang 2": 231, "Serpong": 280, "Solear": 184, "Tobelo": 163, "Bandar Buat": 855, "Banjarbaru 2": 1001, "Banjarmasin": 539, "Godean": 540, "Padang Baru": 1140, "Semarang": 560, "Signature": 911, "Simpang Haru": 1229, "Simpang Haru Stasiun": 251, "Taman Siswa": 447, "Taruko": 943, "Sleman City Hall": 584}</script>
 <script>
@@ -48,7 +52,7 @@ let TC=JSON.parse(document.getElementById('novtc').textContent);
 let S,M='tc';const init=()=>S={g:'Semua',o:'',c:-1,sort:8,asc:false};init();
 const $=id=>document.getElementById(id),sum=a=>a.reduce((x,y)=>x+y,0);
 const num=v=>Math.round(v).toLocaleString('id-ID'),rp=v=>'Rp'+num(v),pct=(a,b)=>b?(a/b*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'0%';
-const MET={tc:'TC',ac:'AC',omset:'Omset',off:'Offline',on:'Online',avg:'Rata-rata/hari'};
+const MET={tc:'TC',ac:'AC',omset:'Omset',off:'Offline',on:'Online'};
 const fmt=(v,m)=>v==null?'–':m=='tc'?num(v):rp(v);
 const pick=(a,m)=>sum(a.map((v,c)=>(S.c>=0&&S.c!=c)||(m=='off'&&c>1)||(m=='on'&&c<2)?0:v));
 const group=()=>DATA.filter(o=>S.g=='Semua'||o.k==S.g),has=o=>sum(o.v)>0;
@@ -62,7 +66,7 @@ const diff=([a,b])=>a==null||b==null||!a?'–':`<span style="color:${b>=a?'#1f9d
 const delta=(p,m)=>p[0]==null||p[1]==null?'–':(p[1]<p[0]?'−':'+')+fmt(Math.abs(p[1]-p[0]),m);
 const th=f=>`<thead><tr>${[f,'November','Desember','Selisih','%'].map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
 function cmp(){const list=group(),sel=list.filter(o=>!S.o||o.n==S.o);
- $('cc').innerHTML=['tc','ac','omset','avg'].map(m=>{const p=pair(sel,m),manual=m=='tc'||m=='ac',n=sel.filter(o=>has(o)&&o.p&&ntc(o)&&(sel.length<2||!PART[o.n])).length;
+ $('cc').innerHTML=['omset','tc','ac'].map(m=>{const p=pair(sel,m),manual=m=='tc'||m=='ac',n=sel.filter(o=>has(o)&&o.p&&ntc(o)&&(sel.length<2||!PART[o.n])).length;
   const note=manual?(p[0]==null?'–':`Nov ${fmt(p[0],m)} → Des ${fmt(p[1],m)} ${diff(p)}`):`Nov: ${fmt(p[0],m)} ${diff(p)}`;
   return`<button class="ch" data-m="${m}"><span>${MET[m]} Desember</span><b>${fmt(decv(sel,m),m)}</b><span>${note}</span></button>`}).join('');
  $('oo').innerHTML=th('Kanal')+'<tbody>'+['off','on','omset'].map(m=>{const p=pair($('og').value?DATA.filter(o=>o.k==$('og').value):sel,m);return`<tr data-m="${m}"><td>${m=='omset'?'<b>Total</b>':MET[m]}</td><td>${fmt(p[0],m)}</td><td>${fmt(p[1],m)}</td><td>${delta(p,m)}</td><td>${diff(p)}</td></tr>`}).join('')+'</tbody>';
@@ -73,17 +77,42 @@ function cmp(){const list=group(),sel=list.filter(o=>!S.o||o.n==S.o);
   let p=pair([o],M);const nv=M=='ac'?(ntc(o)?(NR[o.n]??sum(o.p))/ntc(o):null):manual?p[0]:(o.p?pick(o.p,M)/(M=='avg'?6:1):null);if(!manual&&(!has(o)||!o.p))p=[null,null];
   const first=fmt(nv,M);
   return`<tr><td>${o.n}</td><td>${first}</td><td>${has(o)?fmt(d,M):'tidak ada data'}</td><td>${delta(p,M)}</td><td>${diff(p)}</td></tr>`}).join('')+'</tbody>'}
+const GM=['omset','tc','ac'];
+const gv=(os,m)=>{const[a,b]=pair(os,m);return a&&b!=null?b/a-1:-1e9};
+const gr=os=>GM.map(m=>`<td>${diff(pair(os,m))}</td>`).join('');
+const hd=(h,i,x)=>`<th ${x} data-s="${i}">${h}${S.sort==i?(S.asc?' ▲':' ▼'):''}</th>`;
+const HR={"Bandar Buat":{"8":[27,1632989],"9":[32,1049156],"10":[60,2554088],"11":[90,5365862],"12":[108,6075141],"13":[92,5586336],"14":[73,3738004],"15":[60,2978327],"16":[56,3263028],"17":[57,3635578],"18":[57,3952748],"19":[69,3904342],"20":[63,3121864],"21":[26,1427500],"7":[8,282900]},"Banjarbaru 2":{"7":[3,1357000],"8":[21,9295840],"9":[47,2537460],"10":[94,5528310],"11":[100,7688030],"12":[83,4958110],"13":[110,6875280],"14":[64,4300880],"15":[48,2996100],"16":[65,3794860],"17":[56,3617320],"18":[80,7480290],"19":[105,7516720],"20":[120,7464120],"21":[54,3399870],"22":[5,216000]},"Banjarmasin":{"8":[15,648820],"9":[32,1748750],"10":[34,1514290],"11":[58,3459130],"12":[72,4890920],"13":[41,1967230],"14":[33,2084760],"15":[13,769970],"16":[27,1498970],"17":[29,2192910],"18":[58,3368500],"19":[63,3676580],"20":[64,3819760],"21":[40,2386910],"22":[3,113000]},"Padang Baru":{"7":[8,432400],"8":[33,3391724],"9":[44,1847700],"10":[45,2269919],"11":[137,7060933],"12":[139,7078090],"13":[146,6722550],"14":[84,4131104],"15":[88,6695577],"16":[62,3068248],"17":[89,4726500],"18":[92,4773577],"19":[79,4575396],"20":[82,4024708],"21":[38,2019536],"22":[4,199000]},"Semarang":{"9":[18,659000],"10":[36,1626800],"11":[49,2256600],"12":[69,3500400],"13":[53,1917400],"14":[29,1159800],"15":[17,570800],"16":[42,1552400],"17":[50,2257800],"18":[43,2054800],"19":[59,3232800],"20":[52,2266200],"21":[17,562400]},"Simpang Haru":{"8":[33,2489600],"9":[32,2621100],"10":[80,4253000],"11":[129,5500600],"12":[159,7741300],"13":[118,5288600],"14":[96,4842400],"15":[79,4099400],"16":[73,3578400],"17":[85,4497600],"18":[96,5515700],"19":[93,5899500],"20":[93,5406300],"21":[41,2249900],"7":[7,855200],"22":[3,124000]},"Taruko":{"8":[18,757356],"9":[40,1955200],"10":[67,3271785],"11":[82,4066500],"12":[116,6211986],"13":[120,6433256],"14":[75,3650580],"15":[73,3837000],"16":[81,4110182],"17":[65,4079158],"18":[73,4325224],"19":[94,6478644],"20":[73,4553300],"21":[41,2137600],"7":[2,49000],"22":[1,64000]},"Simpang Haru Stasiun":{"7":[5,167000],"8":[15,484000],"9":[7,412000],"10":[18,592000],"11":[16,720000],"12":[25,858000],"13":[23,734000],"14":[37,1411000],"15":[9,261000],"16":[20,709000],"17":[37,1244000],"18":[14,527000],"19":[4,141000]}};
+const HRN={"Semarang":{"8":[1,255000],"9":[29,1159800],"10":[31,1338600],"11":[46,1549200],"12":[58,2343800],"13":[43,1712000],"14":[37,1399200],"15":[48,1832600],"16":[49,1782400],"17":[44,2085800],"18":[75,3175400],"19":[52,3001400],"20":[41,1692200],"21":[6,312200]},"Padang Baru":{"7":[14,443000],"8":[22,954812],"9":[46,2097800],"10":[66,3202416],"11":[120,6388608],"12":[153,9886151],"13":[127,6144900],"14":[106,5072437],"15":[65,3847027],"16":[54,2604512],"17":[73,4091486],"18":[91,4736286],"19":[91,4852064],"20":[69,3491476],"21":[41,1637000],"23":[2,5909000]},"Bandar Buat":{"7":[8,217000],"8":[25,1431399],"9":[30,1501229],"10":[44,2530053],"11":[88,4675058],"12":[113,5612087],"13":[75,3450524],"14":[68,3265824],"15":[46,2758876],"16":[64,3304300],"17":[65,3929000],"18":[60,3265360],"19":[88,5349052],"20":[53,2876900],"21":[28,1111200]},"Taruko":{"7":[5,305800],"9":[18,958944],"10":[48,2498820],"11":[67,3749747],"12":[119,6508232],"13":[91,4704700],"14":[64,3204800],"15":[78,3680326],"16":[70,6518512],"17":[79,4202400],"18":[92,6110456],"19":[97,4990133],"20":[70,6792320],"21":[29,1510356],"8":[16,1037672]},"Simpang Haru":{"8":[35,1622300],"9":[66,2859200],"10":[75,3617500],"11":[125,5399800],"12":[172,10383200],"13":[132,6483100],"14":[96,4358900],"15":[83,5754200],"16":[70,3607100],"17":[70,3060300],"18":[97,5010600],"19":[110,6575200],"20":[64,4147000],"21":[29,1234200],"22":[2,45000],"7":[3,160200]},"Simpang Haru Stasiun":{"8":[15,455000],"9":[6,137000],"10":[12,424000],"11":[28,925000],"12":[23,927000],"13":[40,1330000],"14":[37,1357000],"16":[27,998000],"17":[24,949000],"18":[18,747000],"7":[12,368000],"15":[8,317000],"19":[1,19000]},"Banjarmasin":{"8":[12,714480],"9":[14,862270],"10":[31,1393570],"11":[53,2581630],"12":[72,4712060],"13":[47,2177510],"14":[37,2282070],"15":[37,1888150],"16":[32,1828610],"17":[30,1765120],"18":[48,2827220],"19":[58,4614800],"20":[50,3589540],"21":[16,661320],"22":[2,117000]},"Banjarbaru 2":{"8":[24,1379910],"9":[31,1530260],"10":[41,3082370],"11":[81,4621750],"12":[106,5826840],"13":[75,4753210],"14":[68,4095640],"15":[41,2129310],"16":[79,6008490],"17":[88,5282390],"18":[101,7170470],"19":[110,7411540],"20":[100,5933990],"21":[55,3195070],"7":[1,6000]}};
+const SES=[['Breakfast',7,10],['Lunch',11,15],['Dinner',16,23]];
+const head=a=>`<thead><tr>${a.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
+const row=a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+function extra(sel){
+ const dv=(os,k,c)=>sum(os.map(o=>(k=='p'?o.p:o.v)?.[c]||0)),both=sel.filter(o=>has(o)&&o.p);
+ const line=(n,a,b)=>row([n,rp(a),rp(b),delta([a,b],'omset'),diff([a,b])]);
+ const T=k=>sum([3,4,5].map(c=>dv(both,k,c)));
+ $('ol').innerHTML=th('Platform')+'<tbody>'+[3,4,5].map(c=>line(CH[c],dv(both,'p',c),dv(both,'v',c))).join('')+line('<b>Total</b>',T('p'),T('v'))+'</tbody>';
+ $('olo').innerHTML=head(['Outlet',...[3,4,5].flatMap(c=>[CH[c]+' Nov',CH[c]+' Des','%'])])+'<tbody>'+both.map(o=>row([o.n,...[3,4,5].flatMap(c=>[num(o.p[c]),num(o.v[c]),diff([o.p[c],o.v[c]])])])).join('')+'</tbody>';
+ const os=sel.filter(o=>HR[o.n]).map(o=>o.n);
+ $('hn').textContent=os.length?`Data hourly tersedia untuk ${os.length} dari ${sel.length} outlet yang dipilih.`:'Belum ada data hourly untuk pilihan ini.';
+ const agg=(D,ns,a,z,i)=>sum(ns.map(n=>sum(Object.entries(D[n]).filter(([h])=>+h>=a&&+h<=z).map(([,v])=>v[i])))),jm=h=>String(h).padStart(2,'0');
+ const tbl=(label,items)=>head([label,'Omset Nov','Omset Des','TC Nov','TC Des','AC Nov','AC Des','GROWTH Omset','GROWTH TC','GROWTH AC'])+'<tbody>'+items.map(([n,ns,a,z])=>{
+  const t0=agg(HRN,ns,a,z,0),t1=agg(HR,ns,a,z,0),v0=agg(HRN,ns,a,z,1),v1=agg(HR,ns,a,z,1),c0=t0?v0/t0:null,c1=t1?v1/t1:null;
+  return row([n,rp(v0),rp(v1),num(t0),num(t1),fmt(c0,'ac'),fmt(c1,'ac'),diff([v0,v1]),diff([t0,t1]),diff([c0,c1])])}).join('')+'</tbody>';
+ $('hs').innerHTML=os.length?tbl('Sesi',[...SES.map(([n,a,z])=>[`${n} <small>${jm(a)}.00–${jm(z)}.59</small>`,os,a,z]),['<b>Total</b>',os,0,23]]):'';
+ $('ho').innerHTML=os.length?tbl('Outlet / sesi',os.flatMap(n=>[...SES.map(([x,a,z])=>[`${n} <small>${x}</small>`,[n],a,z]),[`<b>${n} total</b>`,[n],0,23]])):'';
+ $('hj').innerHTML=os.length?tbl('Jam',Array.from({length:17},(_,i)=>[jm(i+7)+'.00',os,i+7,i+7])):'';
+ $('gw').innerHTML=GM.map(m=>`<div><span>${MET[m]}</span><b>${diff(pair(sel,m))}</b></div>`).join('');
+}
 function render(){const list=group();if(S.o&&!list.some(o=>o.n==S.o))S.o='';
  const sel=list.filter(o=>!S.o||o.n==S.o),tot=CH.map((_,c)=>sum(sel.map(o=>o.v[c]))),all=sum(tot),shown=pick(tot),tc=decv(sel,'tc'),top=tot.indexOf(Math.max(...tot));
  $('big').textContent=rp(shown);$('sub').textContent=[S.o||(S.g=='Semua'?'Semua outlet':'Outlet '+S.g),'tanggal 1–6',S.c<0?'semua kategori':CH[S.c]].join(', ');
  $('grp').innerHTML=['Semua','Pusat','Mitra'].map(g=>`<button data-g="${g}" class="${S.g==g?'on':''}">${g}</button>`).join(' ');
  $('out').innerHTML='<option value="">Semua outlet</option>'+list.map(o=>`<option ${o.n==S.o?'selected':''}>${o.n}</option>`).join('');
  const rank=list.map(o=>({o,t:pick(o.v)})).sort((a,b)=>b.t-a.t);rank.forEach((r,i)=>r.r=i+1);
- $('stats').innerHTML=[['Rata-rata per hari',rp(shown/6),sel.filter(has).length+' outlet ada data'],['Transaksi (TC)',num(tc),'AC '+fmt(decv(sel,'ac'),'ac')],['Kategori terbesar',all?CH[top]:'–',pct(tot[top],all)+' dari omset'],S.o?['Peringkat outlet','#'+rank.find(r=>r.o.n==S.o).r,'dari '+list.length+' outlet']:['Outlet teratas',rank[0].o.n,rp(rank[0].t)]].map(s=>`<div><span>${s[0]}</span><b>${s[1]}</b><span>${s[2]}</span></div>`).join('');
- const q=$('q').value.toLowerCase(),key=r=>S.sort==0?r.r:S.sort==1?r.o.n:S.sort==8?r.t:r.o.v[S.sort-2];
+ const q=$('q').value.toLowerCase(),key=r=>S.sort>8?gv([r.o],GM[S.sort-9]):S.sort==0?r.r:S.sort==1?r.o.n:S.sort==8?r.t:r.o.v[S.sort-2];
  const rows=rank.filter(r=>r.o.n.toLowerCase().includes(q)).sort((a,b)=>{const x=key(a),y=key(b);return(typeof x=='string'?x.localeCompare(y):x-y)*(S.asc?1:-1)});
- $('tb').innerHTML='<thead><tr>'+['No','Outlet',...CH,S.c<0?'Total':CH[S.c]].map((h,i)=>`<th data-s="${i}">${h}${S.sort==i?(S.asc?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>`<tr tabindex="0" data-o="${r.o.n}"><td>${r.r}</td><td>${r.o.n} <small>${r.o.k}</small></td>${r.o.v.map(v=>`<td>${num(v)}</td>`).join('')}<td><b>${num(r.t)}</b></td></tr>`).join('')+'</tbody><tfoot><tr><td></td><td>Total</td>'+CH.map((_,c)=>`<td>${num(sum(rows.map(r=>r.o.v[c])))}</td>`).join('')+`<td>${num(sum(rows.map(r=>r.t)))}</td></tr></tfoot>`;
- cmp()}
+ $('tb').innerHTML='<thead><tr>'+['No','Outlet',...CH,S.c<0?'Total':CH[S.c]].map((h,i)=>hd(h,i,'rowspan="2"')).join('')+'<th class="g" colspan="3">GROWTH</th></tr><tr>'+['Omset','TC','AC'].map((h,i)=>hd(h,i+9,'')).join('')+'</tr></thead><tbody>'+rows.map(r=>`<tr tabindex="0" data-o="${r.o.n}"><td>${r.r}</td><td>${r.o.n} <small>${r.o.k}</small></td>${r.o.v.map(v=>`<td>${num(v)}</td>`).join('')}<td><b>${num(r.t)}</b></td>${gr([r.o])}</tr>`).join('')+'</tbody><tfoot><tr><td></td><td>Total</td>'+CH.map((_,c)=>`<td>${num(sum(rows.map(r=>r.o.v[c])))}</td>`).join('')+`<td>${num(sum(rows.map(r=>r.t)))}</td>${gr(rows.map(r=>r.o))}</tr></tfoot>`;
+ cmp();extra(sel)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-m],[data-g],[data-s],[data-o],#reset');if(!t)return;const d=t.dataset;
  if(d.m){M=d.m;cmp();if(t.closest('#cc,#oo'))$('dh').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(t.id=='reset'){$('og').value='';init();$('q').value=''}else if(d.g){S.g=d.g;S.o=''}else if(d.s){const i=+d.s;S.asc=S.sort==i?!S.asc:i<2;S.sort=i}else{S.o=S.o==d.o?'':d.o;scrollTo({top:0,behavior:'smooth'})}render()});
